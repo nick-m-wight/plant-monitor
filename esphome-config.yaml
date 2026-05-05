@@ -1,0 +1,202 @@
+# ESPHome config: Solar plant monitor on XIAO ESP32S3 Sense
+# Reports to Home Assistant via MQTT
+# Wakes every 15 minutes, reads sensors, publishes, deep-sleeps
+#
+# Before flashing:
+#   1. Fill in WiFi SSID/password and MQTT broker IP below
+#   2. Calibrate the soil sensor min/max values after testing
+#   3. Run: esphome run plant-monitor.yaml
+
+esphome:
+  name: plant-monitor
+  friendly_name: Plant Monitor
+  on_boot:
+    priority: -100
+    then:
+      # Power up soil sensors at boot
+      - output.turn_on: soil_power
+      # Give them ~500ms to stabilize before first read
+      - delay: 500ms
+
+esp32:
+  board: seeed_xiao_esp32s3
+  framework:
+    type: arduino
+
+# Logging — temporarily enabled at 115200 for debugging
+# Set baud_rate back to 0 once everything works to save power
+logger:
+  level: DEBUG
+  baud_rate: 115200
+
+# OTA updates work only when device is awake — use the short awake window
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# WiFi
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Faster reconnect after deep sleep
+  fast_connect: true
+  # Reboot after 5 min if WiFi never connects (don't drain battery)
+  reboot_timeout: 5min
+
+# MQTT to Home Assistant
+mqtt:
+  broker: !secret mqtt_broker
+  username: !secret mqtt_username
+  password: !secret mqtt_password
+  discovery: true
+  # Send a "going to sleep" message before deep sleep
+  birth_message:
+    topic: plant_monitor/status
+    payload: online
+  will_message:
+    topic: plant_monitor/status
+    payload: offline
+
+# Disable the API since we're using MQTT (saves boot time)
+# api:
+
+# I2C bus reserved for future BME280 upgrade — uncomment when you add one
+# i2c:
+#   sda: GPIO5
+#   scl: GPIO6
+#   scan: true
+#   frequency: 400kHz
+
+# GPIO output to power soil sensors only when reading
+output:
+  - platform: gpio
+    pin: GPIO7
+    id: soil_power
+
+# Sensors
+sensor:
+  # DHT11 — temperature and humidity
+  # Note: DHT11 is integer-only, ±2°C / ±5% RH accuracy
+  - platform: dht
+    model: DHT11
+    pin: GPIO43
+    id: dht_sensor  # Component ID for manual triggering
+    temperature:
+      name: "Plant Temperature"
+      id: dht_temp
+    humidity:
+      name: "Plant Humidity"
+      id: dht_humidity
+    update_interval: never  # We trigger manually below
+
+  # Soil moisture sensor 1
+  - platform: adc
+    pin: GPIO1
+    name: "Soil Moisture 1"
+    id: soil_1
+    attenuation: 12db
+    update_interval: never
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    filters:
+      # Calibrate these after testing! Voltage when fully dry / fully wet.
+      - calibrate_linear:
+          - 2.50 -> 0.0    # 2.50V = 0% moisture (dry air)
+          - 1.00 -> 100.0  # 1.00V = 100% moisture (in water)
+      - lambda: |-
+          if (x < 0) return 0;
+          if (x > 100) return 100;
+          return x;
+
+  - platform: adc
+    pin: GPIO2
+    name: "Soil Moisture 2"
+    id: soil_2
+    attenuation: 12db
+    update_interval: never
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    filters:
+      - calibrate_linear:
+          - 2.50 -> 0.0
+          - 1.00 -> 100.0
+      - lambda: |-
+          if (x < 0) return 0;
+          if (x > 100) return 100;
+          return x;
+
+  - platform: adc
+    pin: GPIO3
+    name: "Soil Moisture 3"
+    id: soil_3
+    attenuation: 12db
+    update_interval: never
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    filters:
+      - calibrate_linear:
+          - 2.50 -> 0.0
+          - 1.00 -> 100.0
+      - lambda: |-
+          if (x < 0) return 0;
+          if (x > 100) return 100;
+          return x;
+
+  - platform: adc
+    pin: GPIO4
+    name: "Soil Moisture 4"
+    id: soil_4
+    attenuation: 12db
+    update_interval: never
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    filters:
+      - calibrate_linear:
+          - 2.50 -> 0.0
+          - 1.00 -> 100.0
+      - lambda: |-
+          if (x < 0) return 0;
+          if (x > 100) return 100;
+          return x;
+
+  # WiFi signal — useful for diagnosing range problems
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: never
+    id: wifi_strength
+
+  # Uptime in seconds — confirms the device woke and reported
+  - platform: uptime
+    name: "Uptime"
+    update_interval: never
+    id: uptime_sensor
+
+# Deep sleep — DISABLED for debugging so we can watch live readings
+# Re-enable once everything works
+# deep_sleep:
+#   id: deep_sleep_control
+#   run_duration: 30s
+#   sleep_duration: 15min
+
+# Sequence: on connection, read everything, publish, then sleep
+interval:
+  - interval: 5s
+    then:
+      - if:
+          condition:
+            mqtt.connected:
+          then:
+            - logger.log: "MQTT connected, taking readings"
+            - component.update: dht_sensor
+            - component.update: soil_1
+            - component.update: soil_2
+            - component.update: soil_3
+            - component.update: soil_4
+            - component.update: uptime_sensor
+            - component.update: wifi_strength
+            # Deep sleep disabled for debugging — readings just keep coming
+            # - delay: 2s
+            # - output.turn_off: soil_power
+            # - logger.log: "Going to sleep"
+            # - deep_sleep.enter:
+            #     id: deep_sleep_control
