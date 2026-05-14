@@ -42,8 +42,11 @@ Use the schematic SVG as your visual reference. For each component:
 | J3 (Battery) | `Conn_01x02` | 2-pin connector |
 | J6 (DHT11) | `Conn_01x03` | 3-pin connector |
 | J7, J8, J9 (Soil) | `Conn_01x03` | 3-pin connectors (3 of them) |
+| J10 (RST header) | `Conn_01x02` | 2-pin header — one pin to SW1, other to GND, plus wire to XIAO RST pad |
 | Q1 (MOSFET) | `Q_NMOS_GSD` | N-channel MOSFET |
-| R1, R2 | `R` | Resistor |
+| R1, R2 | `R` | MOSFET gate resistor (220Ω) and pull-down (10kΩ) |
+| R3, R4 | `R` | Battery voltage divider (100kΩ each), tap → D3/GPIO5 |
+| SW1 (Wake btn) | `SW_Push` | 6mm tactile pushbutton, wired across J10 |
 
 ### Wire components
 
@@ -56,8 +59,10 @@ Use the schematic SVG as your visual reference. For each component:
 For complex nets, use named labels instead of long wires:
 
 - Press **L** to add a label
-- Name it: `VBATT`, `3V3`, `GND`, `SWGND`, `SOIL_PWR`, `DHT_DATA`
+- Name it: `VBATT`, `3V3`, `GND`, `SWGND`, `SOIL_PWR`, `DHT_DATA`, `VBATT_SENSE`, `RST`
 - Same name on multiple wires connects them — use this for the battery rail going to XIAO B+/B−
+- `VBATT_SENSE` is the tap point between R3/R4 → routes to XIAO D3/GPIO5
+- `RST` connects J10 pin 1 to the XIAO RST pad (added as a flying wire after assembly)
 
 ### Annotate (assign reference numbers)
 
@@ -84,6 +89,7 @@ Each schematic symbol needs a physical footprint:
   - 2N7000: `Package_TO_SOT_THT:TO-92_Inline`
   - 1N5819: `Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal`
   - Screw terminal: `TerminalBlock:TerminalBlock_bornier-2_P5.08mm`
+  - Tactile pushbutton (SW1): `Button_Switch_THT:SW_PUSH_6mm_H4.3mm`
 - Click "Apply" then "Close"
 
 ## 5. Open PCB editor
@@ -119,27 +125,35 @@ Set these values for CNC-friendly milling:
 **Suggested placement** (top-down view, all components on the TOP of the PCB):
 
 ```
-┌─────────────────────────────────────────┐
-│                                         │
-│  J1     D1      J2 (TP4056)    J3 (Batt)│
-│ Solar  Diode                            │
-│                                         │
-│  ┌─────────────────────┐                │
-│  │     XIAO ESP32-C3   │   J6 (DHT11)   │
-│  │  (in 2× sockets)    │                │
-│  └─────────────────────┘   J7 (Soil 1)  │
-│                                         │
-│   Q1     R1   R2          J8 (Soil 2)  │
-│  (MOSFET)                               │
-│                            J9 (Soil 3)  │
-│                                         │
-└─────────────────────────────────────────┘
+┌───────────────────────────────────────────────┐
+│                                               │
+│  J1     D1      J2 (TP4056)    J3 (Batt)      │
+│ Solar  Diode                                  │
+│                                               │
+│                R3  ┐                          │
+│                    ├─ VBATT_SENSE → XIAO D3   │
+│                R4  ┘                          │
+│                                               │
+│  ┌─────────────────────┐                      │
+│  │     XIAO ESP32-C3   │   J6 (DHT11)         │
+│  │  (in 2× sockets)    │                      │
+│  └─────────────────────┘   J7 (Soil 1)        │
+│                                               │
+│   Q1     R1   R2           J8 (Soil 2)        │
+│  (MOSFET)                                     │
+│                            J9 (Soil 3)        │
+│   SW1   J10                                   │
+│  (wake) (RST hdr)                             │
+│                                               │
+└───────────────────────────────────────────────┘
 ```
 
 - Power section (Solar, Diode, TP4056, Battery) on the left
+- Voltage divider (R3, R4) tucked under the power row — short trace to D3/GPIO5
 - XIAO socket centered
 - Sensor connectors on the right (easy cable routing)
 - MOSFET circuit between XIAO and sensors
+- Wake button (SW1) + J10 RST header in the bottom-left corner — easy to press through an enclosure cutout, and the flying RST wire to the XIAO has the shortest path
 
 ## 8. Set board outline
 
