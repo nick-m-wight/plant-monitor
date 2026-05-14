@@ -1,0 +1,113 @@
+# BACKUP — XIAO ESP32-S3 Sense version
+# Working config saved here in case you switch back to the S3 board.
+# Pin assignments differ from the C3 — see esphome-config.yaml for the C3 version.
+
+esphome:
+  name: plant-monitor
+  friendly_name: Plant Monitor
+  on_boot:
+    priority: -100
+    then:
+      - output.turn_on: soil_power
+      - delay: 500ms
+
+esp32:
+  board: seeed_xiao_esp32s3
+  framework:
+    type: arduino
+
+logger:
+  level: DEBUG
+  baud_rate: 115200
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: true
+  reboot_timeout: 5min
+
+mqtt:
+  broker: !secret mqtt_broker
+  username: !secret mqtt_username
+  password: !secret mqtt_password
+  discovery: true
+  birth_message:
+    topic: plant_monitor/status
+    payload: online
+  will_message:
+    topic: plant_monitor/status
+    payload: offline
+
+output:
+  - platform: gpio
+    pin: GPIO7   # D8 on S3 silkscreen
+    id: soil_power
+
+sensor:
+  - platform: dht
+    model: DHT11
+    pin: GPIO43  # D6 on S3 silkscreen
+    id: dht_sensor
+    temperature:
+      name: "Plant Temperature"
+      id: dht_temp
+    humidity:
+      name: "Plant Humidity"
+      id: dht_humidity
+    update_interval: never
+
+  - platform: adc
+    pin: GPIO1   # D0/A0 on S3 silkscreen
+    name: "Soil Moisture 1"
+    id: soil_1
+    attenuation: 12db
+    update_interval: never
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+
+  - platform: adc
+    pin: GPIO2   # D1/A1 on S3 silkscreen
+    name: "Soil Moisture 2"
+    id: soil_2
+    attenuation: 12db
+    update_interval: never
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+
+  - platform: adc
+    pin: GPIO3   # D2/A2 on S3 silkscreen
+    name: "Soil Moisture 3"
+    id: soil_3
+    attenuation: 12db
+    update_interval: never
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: never
+    id: wifi_strength
+
+  - platform: uptime
+    name: "Uptime"
+    update_interval: never
+    id: uptime_sensor
+
+interval:
+  - interval: 5s
+    then:
+      - if:
+          condition:
+            mqtt.connected:
+          then:
+            - logger.log: "MQTT connected, taking readings"
+            - component.update: dht_sensor
+            - component.update: soil_1
+            - component.update: soil_2
+            - component.update: soil_3
+            - component.update: uptime_sensor
+            - component.update: wifi_strength

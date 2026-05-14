@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" font-family="-apple-system, system-ui, sans-serif">
+  <title>Plant Monitor Phase 2 Schematic with Battery Monitor and Wake Button</title>
+  <desc>Updated schematic with battery voltage divider on D3/GPIO5 and wake button via RST connection.</desc>
+
+  <style>
+    .label { font-size: 14px; fill: #1f2937; }
+    .label-sm { font-size: 11px; fill: #4b5563; }
+    .label-bold { font-size: 14px; font-weight: 600; fill: #111827; }
+    .title-text { font-size: 24px; font-weight: 700; fill: #111827; }
+    .subtitle { font-size: 13px; fill: #6b7280; }
+    .pin { font-size: 11px; fill: #1f2937; font-family: ui-monospace, monospace; }
+    .pin-used { font-size: 11px; fill: #1f2937; font-family: ui-monospace, monospace; font-weight: 700; }
+    .net-label { font-size: 12px; fill: #2563eb; font-weight: 700; font-family: ui-monospace, monospace; }
+    .net-label-pwr { font-size: 12px; fill: #dc2626; font-weight: 700; font-family: ui-monospace, monospace; }
+    .net-label-gnd { font-size: 12px; fill: #111827; font-weight: 700; font-family: ui-monospace, monospace; }
+    .net-label-sig { font-size: 12px; fill: #7c3aed; font-weight: 700; font-family: ui-monospace, monospace; }
+    .module { fill: #f9fafb; stroke: #6b7280; stroke-width: 1.5; }
+    .module-mcu { fill: #eef2ff; stroke: #4f46e5; stroke-width: 2; }
+    .module-power { fill: #fef3c7; stroke: #d97706; stroke-width: 1.5; }
+    .module-batt { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.5; }
+    .module-monitor { fill: #fce7f3; stroke: #db2777; stroke-width: 1.5; }
+    .wire { stroke: #1f2937; stroke-width: 1.5; fill: none; }
+    .wire-pwr { stroke: #dc2626; stroke-width: 2; fill: none; }
+    .wire-gnd { stroke: #111827; stroke-width: 2; fill: none; }
+    .junction { fill: #1f2937; }
+    .ref { font-size: 10px; fill: #7c3aed; font-weight: 600; }
+  </style>
+
+  <text x="750" y="30" class="title-text" text-anchor="middle">Plant Monitor — PCB Schematic</text>
+  <text x="750" y="50" class="subtitle" text-anchor="middle">All connections via named labels — same label name = connected. NEW: battery monitor + wake button.</text>
+
+  <!-- ============== POWER SECTION ============== -->
+  <g transform="translate(40,90)">
+    <text x="0" y="0" class="label-bold">POWER SECTION</text>
+    <rect x="0" y="20" width="140" height="70" class="module-power" rx="4"/>
+    <text x="70" y="42" class="label-bold" text-anchor="middle">Solar In</text>
+    <text x="70" y="58" class="label-sm" text-anchor="middle">2-pin terminal</text>
+    <text x="70" y="73" class="ref" text-anchor="middle">J1</text>
+    <circle cx="30" cy="90" r="4" class="junction"/>
+    <circle cx="110" cy="90" r="4" class="junction"/>
+    <text x="30" y="105" class="pin" text-anchor="middle">+</text>
+    <text x="110" y="105" class="pin" text-anchor="middle">−</text>
+    <line x1="30" y1="90" x2="30" y2="125" class="wire-pwr"/>
+    <g transform="translate(20,125)">
+      <polygon points="0,0 20,10 0,20" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+      <line x1="20" y1="0" x2="20" y2="20" stroke="#1f2937" stroke-width="2"/>
+      <text x="35" y="14" class="ref">D1: 1N5819</text>
+      <line x1="10" y1="-5" x2="10" y2="0" class="wire-pwr"/>
+      <line x1="20" y1="10" x2="20" y2="35" class="wire-pwr"/>
+    </g>
+    <line x1="110" y1="90" x2="110" y2="115" class="wire-gnd"/>
+    <text x="118" y="118" class="net-label-gnd">GND</text>
+    <line x1="40" y1="160" x2="40" y2="180" class="wire-pwr"/>
+    <text x="48" y="184" class="net-label-pwr">SOLAR_HOT</text>
+  </g>
+
+  <g transform="translate(40,310)">
+    <rect x="0" y="0" width="160" height="80" class="module-power" rx="4"/>
+    <text x="80" y="22" class="label-bold" text-anchor="middle">TP4056 Module</text>
+    <text x="80" y="38" class="label-sm" text-anchor="middle">on 1×4 male header</text>
+    <text x="80" y="54" class="ref" text-anchor="middle">J2</text>
+    <circle cx="20" cy="80" r="4" class="junction"/><text x="20" y="93" class="pin" text-anchor="middle">IN+</text>
+    <circle cx="60" cy="80" r="4" class="junction"/><text x="60" y="93" class="pin" text-anchor="middle">IN−</text>
+    <circle cx="100" cy="80" r="4" class="junction"/><text x="100" y="93" class="pin" text-anchor="middle">B+</text>
+    <circle cx="140" cy="80" r="4" class="junction"/><text x="140" y="93" class="pin" text-anchor="middle">B−</text>
+    <line x1="20" y1="80" x2="20" y2="100" class="wire-pwr"/>
+    <text x="0" y="115" class="net-label-pwr">SOLAR_HOT</text>
+    <line x1="60" y1="80" x2="60" y2="100" class="wire-gnd"/>
+    <text x="68" y="115" class="net-label-gnd">GND</text>
+    <line x1="100" y1="80" x2="100" y2="100" class="wire-pwr"/>
+    <text x="108" y="115" class="net-label-pwr">VBATT</text>
+    <line x1="140" y1="80" x2="140" y2="100" class="wire-gnd"/>
+    <text x="148" y="115" class="net-label-gnd">GND</text>
+  </g>
+
+  <g transform="translate(40,470)">
+    <rect x="0" y="0" width="160" height="60" class="module-batt" rx="4"/>
+    <text x="80" y="22" class="label-bold" text-anchor="middle">LiPo Battery</text>
+    <text x="80" y="38" class="label-sm" text-anchor="middle">JST PH 2-pin, 1100mAh — J3</text>
+    <circle cx="50" cy="60" r="4" class="junction"/><text x="50" y="73" class="pin" text-anchor="middle">+</text>
+    <circle cx="110" cy="60" r="4" class="junction"/><text x="110" y="73" class="pin" text-anchor="middle">−</text>
+    <line x1="50" y1="60" x2="50" y2="85" class="wire-pwr"/>
+    <text x="58" y="98" class="net-label-pwr">VBATT</text>
+    <line x1="110" y1="60" x2="110" y2="85" class="wire-gnd"/>
+    <text x="118" y="98" class="net-label-gnd">GND</text>
+  </g>
+
+  <!-- ============== BATTERY VOLTAGE DIVIDER (NEW) ============== -->
+  <g transform="translate(220,310)">
+    <rect x="0" y="0" width="180" height="220" class="module-monitor" rx="6"/>
+    <text x="90" y="22" class="label-bold" text-anchor="middle">Battery Monitor</text>
+    <text x="90" y="38" class="label-sm" text-anchor="middle">Voltage divider 2:1</text>
+    <text x="90" y="54" class="ref" text-anchor="middle">R3, R4</text>
+
+    <!-- VBATT input at top -->
+    <text x="90" y="78" class="net-label-pwr" text-anchor="middle">VBATT</text>
+    <line x1="90" y1="82" x2="90" y2="100" class="wire-pwr"/>
+
+    <!-- R3 (100kΩ top) -->
+    <rect x="82" y="100" width="16" height="44" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="105" y="118" class="ref">R3</text>
+    <text x="105" y="132" class="pin">100kΩ</text>
+    <line x1="90" y1="144" x2="90" y2="155" class="wire"/>
+
+    <!-- Tap point with ADC label -->
+    <circle cx="90" cy="155" r="3" class="junction"/>
+    <line x1="90" y1="155" x2="135" y2="155" class="wire"/>
+    <text x="170" y="159" class="net-label-sig" text-anchor="end">VBAT_SENSE</text>
+
+    <!-- R4 (100kΩ bottom) -->
+    <line x1="90" y1="155" x2="90" y2="170" class="wire"/>
+    <rect x="82" y="170" width="16" height="44" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="105" y="188" class="ref">R4</text>
+    <text x="105" y="202" class="pin">100kΩ</text>
+    <line x1="90" y1="214" x2="90" y2="230" class="wire-gnd"/>
+
+    <!-- GND -->
+    <text x="90" y="245" class="net-label-gnd" text-anchor="middle">GND</text>
+  </g>
+
+  <!-- ============== XIAO ESP32-C3 ============== -->
+  <g transform="translate(560,150)">
+    <rect x="0" y="0" width="320" height="380" class="module-mcu" rx="8"/>
+    <text x="160" y="28" class="label-bold" text-anchor="middle">XIAO ESP32-C3</text>
+    <text x="160" y="44" class="label-sm" text-anchor="middle">in 2× 1×7 socket headers (U1, J4, J5)</text>
+    <text x="160" y="60" class="label-sm" text-anchor="middle" style="font-style: italic">USB-C at top — pin layout matches silkscreen</text>
+
+    <circle cx="0" cy="100" r="5" class="junction"/><text x="14" y="104" class="pin-used">D0/GPIO2 (Soil 1)</text>
+    <circle cx="0" cy="135" r="5" class="junction"/><text x="14" y="139" class="pin-used">D1/GPIO3 (Soil 2)</text>
+    <circle cx="0" cy="170" r="5" class="junction"/><text x="14" y="174" class="pin-used">D2/GPIO4 (Soil 3)</text>
+    <circle cx="0" cy="205" r="5" class="junction"/><text x="14" y="209" class="pin-used">D3/GPIO5 (VBAT_SENSE)</text>
+    <circle cx="0" cy="240" r="5" class="junction"/><text x="14" y="244" class="pin">D4/GPIO6 (NC)</text>
+    <circle cx="0" cy="275" r="5" class="junction"/><text x="14" y="279" class="pin">D5/GPIO7 (NC)</text>
+    <circle cx="0" cy="310" r="5" class="junction"/><text x="14" y="314" class="pin-used">D6/GPIO21 (DHT11)</text>
+
+    <circle cx="320" cy="100" r="5" class="junction"/><text x="306" y="104" class="pin" text-anchor="end">5V (NC)</text>
+    <circle cx="320" cy="135" r="5" class="junction"/><text x="306" y="139" class="pin-used" text-anchor="end">GND</text>
+    <circle cx="320" cy="170" r="5" class="junction"/><text x="306" y="174" class="pin-used" text-anchor="end">3V3</text>
+    <circle cx="320" cy="205" r="5" class="junction"/><text x="306" y="209" class="pin" text-anchor="end">D10/GPIO10 (NC)</text>
+    <circle cx="320" cy="240" r="5" class="junction"/><text x="306" y="244" class="pin" text-anchor="end">D9/GPIO9 (NC)</text>
+    <circle cx="320" cy="275" r="5" class="junction"/><text x="306" y="279" class="pin-used" text-anchor="end">D8/GPIO8 (MOSFET)</text>
+    <circle cx="320" cy="310" r="5" class="junction"/><text x="306" y="314" class="pin" text-anchor="end">D7/GPIO20 (NC)</text>
+
+    <!-- Battery pads + RST pad (NEW: also showing RST) -->
+    <rect x="60" y="335" width="200" height="38" fill="#fff" stroke="#6b7280" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="160" y="352" class="label-sm" text-anchor="middle">Pads on BACK: B+, B−, RST</text>
+    <circle cx="90" cy="368" r="4" class="junction"/><text x="90" y="380" class="pin" text-anchor="middle">B+</text>
+    <circle cx="160" cy="368" r="4" class="junction"/><text x="160" y="380" class="pin" text-anchor="middle">B−</text>
+    <circle cx="230" cy="368" r="4" class="junction"/><text x="230" y="380" class="pin" text-anchor="middle">RST</text>
+  </g>
+
+  <!-- LEFT pin labels -->
+  <line x1="560" y1="250" x2="530" y2="250" class="wire"/>
+  <text x="525" y="254" class="net-label-sig" text-anchor="end">SOIL_1</text>
+  <line x1="560" y1="285" x2="530" y2="285" class="wire"/>
+  <text x="525" y="289" class="net-label-sig" text-anchor="end">SOIL_2</text>
+  <line x1="560" y1="320" x2="530" y2="320" class="wire"/>
+  <text x="525" y="324" class="net-label-sig" text-anchor="end">SOIL_3</text>
+  <line x1="560" y1="355" x2="530" y2="355" class="wire"/>
+  <text x="525" y="359" class="net-label-sig" text-anchor="end">VBAT_SENSE</text>
+  <line x1="560" y1="460" x2="530" y2="460" class="wire"/>
+  <text x="525" y="464" class="net-label-sig" text-anchor="end">DHT_DATA</text>
+
+  <!-- RIGHT pin labels -->
+  <line x1="880" y1="285" x2="910" y2="285" class="wire-gnd"/>
+  <text x="915" y="289" class="net-label-gnd">GND</text>
+  <line x1="880" y1="320" x2="910" y2="320" class="wire-pwr"/>
+  <text x="915" y="324" class="net-label-pwr">3V3</text>
+  <line x1="880" y1="425" x2="910" y2="425" class="wire"/>
+  <text x="915" y="429" class="net-label-sig">SOIL_PWR</text>
+
+  <!-- B+/B-/RST stubs to labels -->
+  <line x1="650" y1="518" x2="650" y2="555" class="wire-pwr"/>
+  <text x="655" y="568" class="net-label-pwr">VBATT</text>
+  <line x1="720" y1="518" x2="720" y2="555" class="wire-gnd"/>
+  <text x="725" y="568" class="net-label-gnd">GND</text>
+  <line x1="790" y1="518" x2="790" y2="555" class="wire"/>
+  <text x="795" y="568" class="net-label-sig">RST</text>
+
+  <!-- ============== SENSORS (right column) ============== -->
+  <g transform="translate(1120,150)">
+    <rect x="0" y="0" width="200" height="100" class="module" rx="6"/>
+    <text x="100" y="22" class="label-bold" text-anchor="middle">DHT11</text>
+    <text x="100" y="38" class="label-sm" text-anchor="middle">3-pin male header</text>
+    <text x="100" y="54" class="ref" text-anchor="middle">J6</text>
+    <circle cx="40" cy="80" r="5" class="junction"/><text x="40" y="95" class="pin" text-anchor="middle">VCC</text>
+    <circle cx="100" cy="80" r="5" class="junction"/><text x="100" y="95" class="pin" text-anchor="middle">DATA</text>
+    <circle cx="160" cy="80" r="5" class="junction"/><text x="160" y="95" class="pin" text-anchor="middle">GND</text>
+    <line x1="40" y1="80" x2="40" y2="115" class="wire-pwr"/>
+    <text x="40" y="130" class="net-label-pwr" text-anchor="middle">3V3</text>
+    <line x1="100" y1="80" x2="100" y2="115" class="wire"/>
+    <text x="100" y="130" class="net-label-sig" text-anchor="middle">DHT_DATA</text>
+    <line x1="160" y1="80" x2="160" y2="115" class="wire-gnd"/>
+    <text x="160" y="130" class="net-label-gnd" text-anchor="middle">GND</text>
+  </g>
+
+  <g transform="translate(1120,290)">
+    <rect x="0" y="0" width="200" height="80" class="module" rx="6"/>
+    <text x="100" y="22" class="label-bold" text-anchor="middle">Soil Sensor 1</text>
+    <text x="100" y="38" class="label-sm" text-anchor="middle">Capacitive v1.2 — J7</text>
+    <circle cx="40" cy="60" r="4" class="junction"/><text x="40" y="73" class="pin" text-anchor="middle">VCC</text>
+    <circle cx="100" cy="60" r="4" class="junction"/><text x="100" y="73" class="pin" text-anchor="middle">AOUT</text>
+    <circle cx="160" cy="60" r="4" class="junction"/><text x="160" y="73" class="pin" text-anchor="middle">GND</text>
+    <line x1="40" y1="60" x2="40" y2="95" class="wire-pwr"/>
+    <text x="40" y="110" class="net-label-pwr" text-anchor="middle">3V3</text>
+    <line x1="100" y1="60" x2="100" y2="95" class="wire"/>
+    <text x="100" y="110" class="net-label-sig" text-anchor="middle">SOIL_1</text>
+    <line x1="160" y1="60" x2="160" y2="95" class="wire-gnd" stroke-dasharray="3,3"/>
+    <text x="160" y="110" class="net-label-gnd" text-anchor="middle">SWGND</text>
+  </g>
+
+  <g transform="translate(1120,420)">
+    <rect x="0" y="0" width="200" height="80" class="module" rx="6"/>
+    <text x="100" y="22" class="label-bold" text-anchor="middle">Soil Sensor 2</text>
+    <text x="100" y="38" class="label-sm" text-anchor="middle">Capacitive v1.2 — J8</text>
+    <circle cx="40" cy="60" r="4" class="junction"/><text x="40" y="73" class="pin" text-anchor="middle">VCC</text>
+    <circle cx="100" cy="60" r="4" class="junction"/><text x="100" y="73" class="pin" text-anchor="middle">AOUT</text>
+    <circle cx="160" cy="60" r="4" class="junction"/><text x="160" y="73" class="pin" text-anchor="middle">GND</text>
+    <line x1="40" y1="60" x2="40" y2="95" class="wire-pwr"/>
+    <text x="40" y="110" class="net-label-pwr" text-anchor="middle">3V3</text>
+    <line x1="100" y1="60" x2="100" y2="95" class="wire"/>
+    <text x="100" y="110" class="net-label-sig" text-anchor="middle">SOIL_2</text>
+    <line x1="160" y1="60" x2="160" y2="95" class="wire-gnd" stroke-dasharray="3,3"/>
+    <text x="160" y="110" class="net-label-gnd" text-anchor="middle">SWGND</text>
+  </g>
+
+  <g transform="translate(1120,550)">
+    <rect x="0" y="0" width="200" height="80" class="module" rx="6"/>
+    <text x="100" y="22" class="label-bold" text-anchor="middle">Soil Sensor 3</text>
+    <text x="100" y="38" class="label-sm" text-anchor="middle">Capacitive v1.2 — J9</text>
+    <circle cx="40" cy="60" r="4" class="junction"/><text x="40" y="73" class="pin" text-anchor="middle">VCC</text>
+    <circle cx="100" cy="60" r="4" class="junction"/><text x="100" y="73" class="pin" text-anchor="middle">AOUT</text>
+    <circle cx="160" cy="60" r="4" class="junction"/><text x="160" y="73" class="pin" text-anchor="middle">GND</text>
+    <line x1="40" y1="60" x2="40" y2="95" class="wire-pwr"/>
+    <text x="40" y="110" class="net-label-pwr" text-anchor="middle">3V3</text>
+    <line x1="100" y1="60" x2="100" y2="95" class="wire"/>
+    <text x="100" y="110" class="net-label-sig" text-anchor="middle">SOIL_3</text>
+    <line x1="160" y1="60" x2="160" y2="95" class="wire-gnd" stroke-dasharray="3,3"/>
+    <text x="160" y="110" class="net-label-gnd" text-anchor="middle">SWGND</text>
+  </g>
+
+  <!-- ============== WAKE BUTTON (NEW) ============== -->
+  <g transform="translate(1120,680)">
+    <rect x="0" y="0" width="200" height="100" class="module-monitor" rx="6"/>
+    <text x="100" y="22" class="label-bold" text-anchor="middle">Wake Button</text>
+    <text x="100" y="38" class="label-sm" text-anchor="middle">Tactile SPST + 2-pin header</text>
+    <text x="100" y="54" class="ref" text-anchor="middle">SW1, J10</text>
+
+    <!-- Switch symbol -->
+    <circle cx="60" cy="78" r="3" class="junction"/>
+    <line x1="60" y1="78" x2="80" y2="65" class="wire"/>
+    <line x1="80" y1="78" x2="140" y2="78" class="wire"/>
+    <circle cx="140" cy="78" r="3" class="junction"/>
+    <text x="100" y="55" class="ref" text-anchor="middle"></text>
+
+    <!-- Stubs to labels -->
+    <line x1="60" y1="78" x2="60" y2="92" class="wire"/>
+    <text x="60" y="105" class="net-label-sig" text-anchor="middle">RST</text>
+    <line x1="140" y1="78" x2="140" y2="92" class="wire-gnd"/>
+    <text x="140" y="105" class="net-label-gnd" text-anchor="middle">GND</text>
+  </g>
+
+  <!-- ============== MOSFET section ============== -->
+  <g transform="translate(40,650)">
+    <rect x="0" y="0" width="380" height="220" class="module" rx="6"/>
+    <text x="190" y="22" class="label-bold" text-anchor="middle">MOSFET Soil Power Switch</text>
+    <text x="190" y="38" class="label-sm" text-anchor="middle">Low-side switching — cuts SWGND when GPIO8 LOW</text>
+
+    <text x="20" y="120" class="net-label-sig" text-anchor="end">SOIL_PWR</text>
+    <line x1="22" y1="116" x2="80" y2="116" class="wire"/>
+    <rect x="80" y="108" width="60" height="16" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="110" y="120" class="pin" text-anchor="middle">220Ω</text>
+    <text x="110" y="100" class="ref" text-anchor="middle">R1</text>
+    <line x1="140" y1="116" x2="200" y2="116" class="wire"/>
+
+    <g transform="translate(220,116)">
+      <circle cx="0" cy="0" r="22" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+      <line x1="-22" y1="0" x2="-12" y2="0" class="wire"/>
+      <line x1="-12" y1="-15" x2="-12" y2="15" stroke="#1f2937" stroke-width="2"/>
+      <line x1="-12" y1="-12" x2="-2" y2="-12" stroke="#1f2937" stroke-width="2"/>
+      <line x1="-12" y1="0" x2="-2" y2="0" stroke="#1f2937" stroke-width="2"/>
+      <line x1="-12" y1="12" x2="-2" y2="12" stroke="#1f2937" stroke-width="2"/>
+      <line x1="-2" y1="-15" x2="-2" y2="15" stroke="#1f2937" stroke-width="2"/>
+      <line x1="-2" y1="-12" x2="22" y2="-12" class="wire"/>
+      <line x1="-2" y1="12" x2="22" y2="12" class="wire-gnd"/>
+      <text x="35" y="-10" class="pin">D</text>
+      <text x="35" y="4" class="pin">G</text>
+      <text x="35" y="18" class="pin">S</text>
+      <text x="0" y="-32" class="ref" text-anchor="middle">Q1: 2N7000</text>
+    </g>
+
+    <line x1="242" y1="104" x2="290" y2="104" class="wire" stroke-dasharray="3,3"/>
+    <text x="295" y="108" class="net-label-gnd">SWGND</text>
+    <line x1="242" y1="128" x2="290" y2="128" class="wire-gnd"/>
+    <text x="295" y="132" class="net-label-gnd">GND</text>
+    <line x1="200" y1="116" x2="200" y2="155" class="wire"/>
+    <rect x="192" y="155" width="16" height="50" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="216" y="178" class="ref">R2</text>
+    <text x="216" y="194" class="pin">10kΩ</text>
+    <line x1="200" y1="205" x2="200" y2="225" class="wire-gnd"/>
+    <text x="195" y="240" class="net-label-gnd" text-anchor="end">GND</text>
+  </g>
+
+  <!-- ============== Net legend ============== -->
+  <g transform="translate(440,650)">
+    <rect x="0" y="0" width="660" height="260" fill="#fef9c3" stroke="#eab308" rx="6"/>
+    <text x="12" y="22" class="label-bold">Net legend &amp; new additions</text>
+
+    <line x1="12" y1="44" x2="40" y2="44" class="wire-pwr"/>
+    <text x="48" y="48" class="label-sm"><tspan class="net-label-pwr">VBATT</tspan> — battery voltage rail (~3.7-4.2V)</text>
+
+    <line x1="12" y1="62" x2="40" y2="62" class="wire-pwr"/>
+    <text x="48" y="66" class="label-sm"><tspan class="net-label-pwr">3V3</tspan> — regulated 3.3V from XIAO</text>
+
+    <line x1="12" y1="80" x2="40" y2="80" class="wire-gnd"/>
+    <text x="48" y="84" class="label-sm"><tspan class="net-label-gnd">GND</tspan> / <tspan class="net-label-gnd">SWGND</tspan> — main + switched ground</text>
+
+    <line x1="12" y1="98" x2="40" y2="98" class="wire"/>
+    <text x="48" y="102" class="label-sm"><tspan class="net-label-sig">SOIL_1/2/3</tspan>, <tspan class="net-label-sig">DHT_DATA</tspan>, <tspan class="net-label-sig">SOIL_PWR</tspan> — sensor signals</text>
+
+    <line x1="12" y1="116" x2="40" y2="116" class="wire"/>
+    <text x="48" y="120" class="label-sm"><tspan class="net-label-sig">VBAT_SENSE</tspan> — battery voltage divided 2:1 → D3/GPIO5 (NEW)</text>
+
+    <line x1="12" y1="134" x2="40" y2="134" class="wire"/>
+    <text x="48" y="138" class="label-sm"><tspan class="net-label-sig">RST</tspan> — wake button input → XIAO RST pad on back (NEW)</text>
+
+    <text x="12" y="170" class="label-bold">Battery monitor (R3 + R4):</text>
+    <text x="12" y="188" class="label-sm">VBATT 4.2V max ÷ 2 = 2.1V at ADC pin (within ESP32-C3 ADC range).</text>
+    <text x="12" y="204" class="label-sm">Trade-off: D3/GPIO5 is on ADC2 → caveats with WiFi active. Read at boot.</text>
+
+    <text x="12" y="230" class="label-bold">Wake button (SW1 + J10):</text>
+    <text x="12" y="248" class="label-sm">Solder a wire from J10 RST pin to the XIAO's RST pad on the BACK.</text>
+  </g>
+</svg>

@@ -1,0 +1,63 @@
+# Home Assistant template sensors for soil moisture % conversion
+#
+# HOW TO USE:
+#   1. Replace the existing template: block in your /config/configuration.yaml
+#      with this updated version
+#   2. Save the file
+#   3. Settings → System → YAML configuration → reload Template entities
+#   4. The red error icons should clear; sensors show real percentages
+#
+# CALIBRATION:
+#   - Adjust dry_v and wet_v per sensor below if needed
+#   - Save + reload — no firmware reflash needed
+#
+# Calibration values (edit these if sensors drift):
+#   - dry_v: 2.80V (sensor in dry air)
+#   - wet_v: 1.70V (sensor fully submerged in water)
+
+template:
+  - sensor:
+      - name: "Soil Moisture 1 Pct"
+        unique_id: plant_monitor_soil_moisture_1_pct
+        unit_of_measurement: "%"
+        device_class: moisture
+        state_class: measurement
+        icon: mdi:water-percent
+        availability: >
+          {{ states('sensor.plant_monitor_soil_moisture_1') not in ['unavailable', 'unknown', 'none'] }}
+        state: >
+          {% set raw_v = states('sensor.plant_monitor_soil_moisture_1') | float(0) %}
+          {% set dry_v = 2.80 %}
+          {% set wet_v = 1.70 %}
+          {% set pct = ((dry_v - raw_v) / (dry_v - wet_v)) * 100 %}
+          {{ [0, [100, pct] | min] | max | round(1) }}
+
+      - name: "Soil Moisture 2 Pct"
+        unique_id: plant_monitor_soil_moisture_2_pct
+        unit_of_measurement: "%"
+        device_class: moisture
+        state_class: measurement
+        icon: mdi:water-percent
+        availability: >
+          {{ states('sensor.plant_monitor_soil_moisture_2') not in ['unavailable', 'unknown', 'none'] }}
+        state: >
+          {% set raw_v = states('sensor.plant_monitor_soil_moisture_2') | float(0) %}
+          {% set dry_v = 2.80 %}
+          {% set wet_v = 1.70 %}
+          {% set pct = ((dry_v - raw_v) / (dry_v - wet_v)) * 100 %}
+          {{ [0, [100, pct] | min] | max | round(1) }}
+
+      - name: "Soil Moisture 3 Pct"
+        unique_id: plant_monitor_soil_moisture_3_pct
+        unit_of_measurement: "%"
+        device_class: moisture
+        state_class: measurement
+        icon: mdi:water-percent
+        availability: >
+          {{ states('sensor.plant_monitor_soil_moisture_3') not in ['unavailable', 'unknown', 'none'] }}
+        state: >
+          {% set raw_v = states('sensor.plant_monitor_soil_moisture_3') | float(0) %}
+          {% set dry_v = 2.80 %}
+          {% set wet_v = 1.70 %}
+          {% set pct = ((dry_v - raw_v) / (dry_v - wet_v)) * 100 %}
+          {{ [0, [100, pct] | min] | max | round(1) }}
